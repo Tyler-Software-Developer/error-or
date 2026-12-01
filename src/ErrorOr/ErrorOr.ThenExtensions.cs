@@ -119,4 +119,36 @@ public static partial class ErrorOrExtensions
 
         return await result.ThenEnsureAsync(onValue).ConfigureAwait(false);
     }
+
+    /// <summary>
+    /// If the state of <paramref name="errorOr"/> is a value, the provided function <paramref name="guard"/> is executed and its errors are returned.
+    /// If it succeeds, its value is discarded and the original value is returned.
+    /// </summary>
+    /// <typeparam name="TValue">The type of the underlying value in the <paramref name="errorOr"/>.</typeparam>
+    /// <typeparam name="TResult">The value type returned by <paramref name="guard"/>, which is discarded.</typeparam>
+    /// <param name="errorOr">The <see cref="ErrorOr"/> instance.</param>
+    /// <param name="guard">The function to execute if the state is a value.</param>
+    /// <returns>The errors from <paramref name="guard"/> if it fails; otherwise the original <paramref name="errorOr"/>.</returns>
+    public static async Task<ErrorOr<TValue>> ThenGuard<TValue, TResult>(this Task<ErrorOr<TValue>> errorOr, Func<TValue, ErrorOr<TResult>> guard)
+    {
+        var result = await errorOr.ConfigureAwait(false);
+
+        return result.ThenGuard(guard);
+    }
+
+    /// <summary>
+    /// If the state of <paramref name="errorOr"/> is a value, the provided function <paramref name="guard"/> is executed asynchronously and its errors are returned.
+    /// If it succeeds, its value is discarded and the original value is returned.
+    /// </summary>
+    /// <typeparam name="TValue">The type of the underlying value in the <paramref name="errorOr"/>.</typeparam>
+    /// <typeparam name="TResult">The value type returned by <paramref name="guard"/>, which is discarded.</typeparam>
+    /// <param name="errorOr">The <see cref="ErrorOr"/> instance.</param>
+    /// <param name="guard">The function to execute if the state is a value.</param>
+    /// <returns>The errors from <paramref name="guard"/> if it fails; otherwise the original <paramref name="errorOr"/>.</returns>
+    public static async Task<ErrorOr<TValue>> ThenGuardAsync<TValue, TResult>(this Task<ErrorOr<TValue>> errorOr, Func<TValue, Task<ErrorOr<TResult>>> guard)
+    {
+        var result = await errorOr.ConfigureAwait(false);
+
+        return await result.ThenGuardAsync(guard).ConfigureAwait(false);
+    }
 }

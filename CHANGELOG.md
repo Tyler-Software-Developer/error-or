@@ -2,6 +2,27 @@
 
 All notable changes to this project are documented in this file.
 
+## [6.0.0] - 2026-12-01
+
+Adds .NET 11 and C# 15 union pattern matching, drops the out-of-support `net8.0` target, and adds three chaining methods requested upstream.
+
+### Breaking Changes
+
+- **Dropped the `net8.0` target framework.** .NET 8 and .NET 9 reached end of support in November 2026. The package now targets `netstandard2.0;net10.0;net11.0`. .NET 8 and .NET 9 projects still restore and run the `netstandard2.0` assembly, which has no `params ReadOnlySpan<T>` overloads of `Combine`, `CombineAll` and `AppendErrors`. After recompiling, those calls bind to the `params T[]` overloads. Binaries compiled against 5.x for `net8.0` that called the span overloads must be recompiled.
+
+### Added
+
+- **`net11.0` target with C# 15 union support.** `ErrorOr<TValue>` is a [custom union](https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/union#union-member-providers) with cases `TValue` and the new `Failure` type (`First`, `All`), so `result switch { User u => ..., Failure f => ... }` is checked for exhaustiveness. Existing property patterns such as `result is { IsError: true }` keep their meaning. The upstream draft calls the error case `Errors` ([error-or#238](https://github.com/error-or/error-or/pull/238)); here it is `Failure` because `TylerSoftware.ErrorOr.Errors` is already a namespace.
+- **`ThenGuard` / `ThenGuardAsync`**: like `ThenEnsure`, but the guard may return a different value type, which is discarded ([error-or#209](https://github.com/error-or/error-or/pull/209)).
+- **`ElseIfFirst` / `ElseIfFirstAsync`**: recover only when the first error matches an `ErrorType` or a predicate ([error-or#240](https://github.com/error-or/error-or/issues/240)).
+- **`AlwaysDo` / `AlwaysDoAsync`**: run a side effect on both success and error ([error-or#241](https://github.com/error-or/error-or/issues/241)).
+- The test suite now also runs on .NET Framework 4.8 (Windows only), covering the `netstandard2.0` assembly.
+
+### Changed
+
+- C# language version 15. Build-only dependencies bumped: `Microsoft.SourceLink.GitHub` 11.0.100, `DotNet.ReproducibleBuilds` 2.0.5, `StyleCop.Analyzers` 1.3.180 (stable). Test-only bumps: `Microsoft.NET.Test.Sdk` 18.12.0, `coverlet.collector` 10.1.1.
+- CI installs the .NET 10 and .NET 11 SDKs; the AOT smoke test publishes for `net11.0`.
+
 ## [5.1.0] - 2026-10-02
 
 Performance pass targeting `net8.0` and `net10.0`, plus a `ToString()` fix. Binary compatible; see the expression-tree note below for the one source-level caveat.

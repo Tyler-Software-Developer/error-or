@@ -20,11 +20,11 @@
 
 | Target Framework  | Supported |
 |-------------------|-----------|
-| .NET Standard 2.0 | Yes       |
-| .NET 8.0          | Yes       |
+| .NET Standard 2.0 (incl. .NET Framework 4.6.2+) | Yes |
 | .NET 10.0         | Yes       |
+| .NET 11.0         | Yes (adds [C# 15 union pattern matching](#c-15-union-pattern-matching)) |
 
-> **.NET 9 support was dropped in v5.0.0.** .NET 9 reached end of support in May 2026, so it is no longer a target framework. Projects still targeting .NET 9 can continue to consume the package via the .NET 8.0 assembly.
+> **.NET 8 support was dropped in v6.0.0** (and .NET 9 in v5.0.0); both are out of support. Projects still targeting .NET 8 or 9 keep working through the .NET Standard 2.0 assembly, but lose the `params ReadOnlySpan<T>` overloads of `Combine`, `CombineAll` and `AppendErrors`, and must be recompiled against 6.0.0.
 
 **Features:**
 - Full AOT (Ahead-of-Time) compilation support
@@ -46,6 +46,7 @@
   - [Using The `ErrorOrFactory`](#using-the-errororfactory)
   - [Using The `ToErrorOr` Extension Method](#using-the-toerroror-extension-method)
   - [Using The `ToErrorOrAsync` Extension Method](#using-the-toerrororasync-extension-method)
+- [C# 15 union pattern matching](#c-15-union-pattern-matching)
 - [Properties](#properties)
   - [`IsError`](#iserror)
   - [`IsSuccess`](#issuccess)
@@ -70,12 +71,15 @@
     - [`ThenAsync`](#thenasync)
     - [`ThenDo` and `ThenDoAsync`](#thendo-and-thendoasync)
     - [`ThenEnsure` and `ThenEnsureAsync`](#thenensure-and-thenensureasync)
+    - [`ThenGuard` and `ThenGuardAsync`](#thenguard-and-thenguardasync)
     - [Mixing `Then`, `ThenDo`, `ThenAsync`, `ThenDoAsync`](#mixing-then-thendo-thenasync-thendoasync)
   - [`FailIf`](#failif)
   - [`Else`](#else)
     - [`Else`](#else-1)
     - [`ElseAsync`](#elseasync)
     - [`ElseDo` and `ElseDoAsync`](#elsedo-and-elsedoasync)
+    - [`ElseIfFirst` and `ElseIfFirstAsync`](#elseiffirst-and-elseiffirstasync)
+  - [`AlwaysDo` and `AlwaysDoAsync`](#alwaysdo-and-alwaysdoasync)
 - [Mixing Features (`Then`, `FailIf`, `Else`, `Switch`, `Match`)](#mixing-features-then-failif-else-switch-match)
 - [Error Aggregation](#error-aggregation)
   - [`Combine` and `CombineAll`](#combine-and-combineall)
@@ -347,6 +351,25 @@ ErrorOr<OrderResult> result = await orderService.GetOrderAsync(orderId)
     .ThenAsync(order => paymentService.ProcessAsync(order));
 ```
 
+# C# 15 union pattern matching
+
+On `net11.0`, `ErrorOr<TValue>` is a C# 15 [custom union](https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/union#union-member-providers) with two cases: `TValue` and `Failure` (in `TylerSoftware.ErrorOr.Errors`). The compiler checks that a `switch` handles both.
+
+```cs
+IResult response = result switch
+{
+    User user => Results.Ok(user),
+    Failure { First.Type: ErrorType.NotFound } => Results.NotFound(),
+    Failure failure => Results.BadRequest(failure.All),
+};
+```
+
+- `Failure.First` is the first error; `Failure.All` is every error, as an `IReadOnlyList<Error>`.
+- Add a `null` arm when `TValue` is a reference type and a `default(ErrorOr<TValue>)` can reach the switch.
+- Existing property patterns such as `result is { IsError: true }` still apply to the `ErrorOr` itself.
+- If `TValue` can itself hold a `Failure` (for example, `object`), use `IsError` to tell the states apart.
+- `Match`, `Switch` and the fluent methods are unchanged and remain available on every target.
+
 # Properties
 
 ## `IsError`
@@ -612,6 +635,20 @@ ErrorOr<User> result = await user
         .Then(isUnique => isUnique ? u : Error.Conflict("User.DuplicateEmail", "Email already in use")));
 ```
 
+### `ThenGuard` and `ThenGuardAsync`
+
+Like `ThenEnsure`, but the function may return a **different** value type, which is discarded. Use it for side-effecting steps that can fail, such as writing to a cache.
+
+```cs
+// cache.Set returns ErrorOr<Success>
+ErrorOr<User> user = repository.GetById(id)
+    .ThenGuard(cache.Set);
+
+ErrorOr<string> name = await repository.GetByIdAsync(id)
+    .ThenGuardAsync(cache.SetAsync)
+    .Then(u => u.Name);
+```
+
 ### Mixing `Then`, `ThenDo`, `ThenAsync`, `ThenDoAsync`
 
 You can mix and match `Then`, `ThenDo`, `ThenAsync`, `ThenDoAsync` methods.
@@ -697,6 +734,27 @@ ErrorOr<int> result = await GetValueAsync()
     .ElseDo(errors => Console.WriteLine($"Error occurred"))
     .Then(val => val * 2)
     .ElseDoAsync(errors => LogErrorsAsync(errors));
+```
+
+### `ElseIfFirst` and `ElseIfFirstAsync`
+
+Recover only when the **first** error matches, by type or predicate. Any other error passes through unchanged.
+
+```cs
+ErrorOr<User> user = await users.GetByIdAsync(id)
+    .ElseIfFirstAsync(ErrorType.NotFound, _ => users.CreateAsync(id));
+
+ErrorOr<int> value = result
+    .ElseIfFirst(e => e.Code == "Cache.Miss", _ => LoadFromDatabase());
+```
+
+## `AlwaysDo` and `AlwaysDoAsync`
+
+Run a side effect on both success and error without breaking the chain, for example logging or metrics. The result is returned unchanged.
+
+```cs
+ErrorOr<Order> order = await orders.PlaceAsync(request)
+    .AlwaysDo(r => metrics.Record("orders.place", r.IsError));
 ```
 
 # Mixing Features (`Then`, `FailIf`, `Else`, `Switch`, `Match`)

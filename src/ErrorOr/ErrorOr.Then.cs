@@ -135,4 +135,44 @@ public readonly partial record struct ErrorOr<TValue> : IErrorOr<TValue>
 
         return result.IsError ? result.Errors : this;
     }
+
+    /// <summary>
+    /// If the state is a value, the provided function <paramref name="guard"/> is executed and its errors are returned.
+    /// If it succeeds, its value is discarded and the original value is returned.
+    /// Unlike <see cref="ThenEnsure"/>, <paramref name="guard"/> may return a different value type.
+    /// </summary>
+    /// <typeparam name="TResult">The value type returned by <paramref name="guard"/>, which is discarded.</typeparam>
+    /// <param name="guard">The function to execute if the state is a value.</param>
+    /// <returns>The errors from <paramref name="guard"/> if it fails; otherwise the original <see cref="ErrorOr"/> instance.</returns>
+    public ErrorOr<TValue> ThenGuard<TResult>(Func<TValue, ErrorOr<TResult>> guard)
+    {
+        if (IsError)
+        {
+            return Errors;
+        }
+
+        ErrorOr<TResult> result = guard(Value);
+
+        return result.IsError ? result.Errors : this;
+    }
+
+    /// <summary>
+    /// If the state is a value, the provided function <paramref name="guard"/> is executed asynchronously and its errors are returned.
+    /// If it succeeds, its value is discarded and the original value is returned.
+    /// Unlike <see cref="ThenEnsureAsync"/>, <paramref name="guard"/> may return a different value type.
+    /// </summary>
+    /// <typeparam name="TResult">The value type returned by <paramref name="guard"/>, which is discarded.</typeparam>
+    /// <param name="guard">The function to execute if the state is a value.</param>
+    /// <returns>The errors from <paramref name="guard"/> if it fails; otherwise the original <see cref="ErrorOr"/> instance.</returns>
+    public async Task<ErrorOr<TValue>> ThenGuardAsync<TResult>(Func<TValue, Task<ErrorOr<TResult>>> guard)
+    {
+        if (IsError)
+        {
+            return Errors;
+        }
+
+        ErrorOr<TResult> result = await guard(Value).ConfigureAwait(false);
+
+        return result.IsError ? result.Errors : this;
+    }
 }

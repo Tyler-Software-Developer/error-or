@@ -151,7 +151,7 @@ public class FactoryTests
             return
             [
                 Error.Conflict("Error.Conflict", "Async conflict error"),
-                Error.Failure("Error.Failure", "Async failure error")
+                Error.Failure("Error.Failure", "Async failure error"),
             ];
         }
 

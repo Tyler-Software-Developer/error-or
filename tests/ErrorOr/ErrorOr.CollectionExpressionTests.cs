@@ -1,3 +1,4 @@
+#if !NETFRAMEWORK // Collection expressions need the span-based builder, which netstandard2.0 lacks.
 using TylerSoftware.ErrorOr.Errors;
 
 namespace TylerSoftware.ErrorOr.Tests.ErrorOr;
@@ -77,3 +78,4 @@ public class CollectionExpressionTests
         result.Errors.Count.ShouldBe(1);
     }
 }
+#endif

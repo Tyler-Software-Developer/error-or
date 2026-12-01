@@ -13,20 +13,20 @@ public sealed class ErrorOrEqualityTests
             {
                 // Different number of entries
                 [
-                    Error.Validation("User.Name", "Name is too short")
+                    Error.Validation("User.Name", "Name is too short"),
                 ],
                 [
                     Error.Validation("User.Name", "Name is too short"),
-                    Error.Validation("User.Age", "User is too young")
+                    Error.Validation("User.Age", "User is too young"),
                 ]
             },
             {
                 // Different errors
                 [
-                    Error.Validation("User.Name", "Name is too short")
+                    Error.Validation("User.Name", "Name is too short"),
                 ],
                 [
-                    Error.Validation("User.Age", "User is too young")
+                    Error.Validation("User.Age", "User is too young"),
                 ]
             },
         };
