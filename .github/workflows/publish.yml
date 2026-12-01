@@ -1,0 +1,46 @@
+# Publishes to nuget.org with Trusted Publishing (OIDC -> short-lived API key).
+# This is the only GitHub Actions workflow: nuget.org trusts GitHub's OIDC issuer
+# but not Depot CI's, so build/test/AOT stay on Depot CI and only publishing runs here.
+# The nuget.org policy is bound to this file name (publish.yml); keep them in sync.
+
+name: Publish to NuGet
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Build, Pack & Publish
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # required for the OIDC token exchange
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # Required for Source Link
+      - uses: actions/setup-dotnet@v6
+        with:
+          # 11.0 SDK builds net11.0; 10.0 provides the runtime for the net10.0 tests.
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - run: dotnet restore
+      - run: dotnet build -c Release --no-restore
+      - run: dotnet test -c Release --no-build --verbosity normal
+      - run: dotnet pack -c Release --no-build src/TylerSoftware.ErrorOr.csproj
+      - name: NuGet login (OIDC -> short-lived API key)
+        uses: NuGet/login@v1
+        id: nuget-login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+      - name: Publish package and symbols
+        run: |
+          dotnet nuget push ./artifacts/*.nupkg --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          dotnet nuget push ./artifacts/*.snupkg --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
