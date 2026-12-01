@@ -86,6 +86,29 @@ public class UnionTests
     }
 
     [Fact]
+    public void TryGetValue_WhenCasesOverlap_ShouldAgreeWithValue()
+    {
+        ErrorOr<object> error = Error.Conflict();
+        ErrorOr<object>.IUnionMembers members = error;
+
+        members.Value.ShouldBeOfType<Failure>();
+        members.TryGetValue(out object asObject).ShouldBeTrue();
+        asObject.ShouldBeOfType<Failure>();
+        members.TryGetValue(out Failure _).ShouldBeTrue();
+
+        ErrorOr<object>.IUnionMembers storedFailure = ErrorOrFactory.From<object>(default(Failure));
+
+        storedFailure.TryGetValue(out Failure _).ShouldBeTrue();
+        storedFailure.TryGetValue(out object _).ShouldBeTrue();
+
+        ErrorOr<int?>.IUnionMembers defaultNullable = default(ErrorOr<int?>);
+
+        defaultNullable.HasValue.ShouldBeFalse();
+        defaultNullable.TryGetValue(out int? _).ShouldBeFalse();
+        defaultNullable.TryGetValue(out Failure _).ShouldBeFalse();
+    }
+
+    [Fact]
     public void ExistingPropertyPatterns_ShouldStillApplyToTheResult()
     {
         ErrorOr<int> result = Error.Conflict();

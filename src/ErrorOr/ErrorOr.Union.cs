@@ -59,11 +59,21 @@ public readonly partial record struct ErrorOr<TValue> : ErrorOr<TValue>.IUnionMe
 
     bool IUnionMembers.HasValue => IsError || _value is not null;
 
+    // Both accessors mirror a runtime type check on Value, as the union contract requires,
+    // so overlapping cases (e.g. ErrorOr<object>) match the same arm either way.
     bool IUnionMembers.TryGetValue(out TValue value)
     {
-        if (!IsError && _value is TValue typedValue)
+        if (IsError)
         {
-            value = typedValue;
+            if (new Failure(_errors) is TValue failureAsValue)
+            {
+                value = failureAsValue;
+                return true;
+            }
+        }
+        else if (_value is TValue storedValue)
+        {
+            value = storedValue;
             return true;
         }
 
@@ -73,8 +83,20 @@ public readonly partial record struct ErrorOr<TValue> : ErrorOr<TValue>.IUnionMe
 
     bool IUnionMembers.TryGetValue(out Failure failure)
     {
-        failure = IsError ? new Failure(_errors) : default;
-        return IsError;
+        if (IsError)
+        {
+            failure = new Failure(_errors);
+            return true;
+        }
+
+        if (_value is Failure storedFailure)
+        {
+            failure = storedFailure;
+            return true;
+        }
+
+        failure = default;
+        return false;
     }
 }
 #endif

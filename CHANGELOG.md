@@ -8,7 +8,7 @@ Adds .NET 11 and C# 15 union pattern matching, drops the out-of-support `net8.0`
 
 ### Breaking Changes
 
-- **Dropped the `net8.0` target framework.** .NET 8 and .NET 9 reached end of support in November 2026. The package now targets `netstandard2.0;net10.0;net11.0`. .NET 8 and .NET 9 projects still restore and run the `netstandard2.0` assembly, which has no `params ReadOnlySpan<T>` overloads of `Combine`, `CombineAll` and `AppendErrors`. After recompiling, those calls bind to the `params T[]` overloads. Binaries compiled against 5.x for `net8.0` that called the span overloads must be recompiled.
+- **Dropped the `net8.0` target framework.** .NET 8 and .NET 9 reached end of support in November 2026. The package now targets `netstandard2.0;net10.0;net11.0`. .NET 8 and .NET 9 projects still restore and run the `netstandard2.0` assembly, which has no `params ReadOnlySpan<T>` overloads of `Combine`, `CombineAll` and `AppendErrors`. After recompiling, calls that pass items individually (`Combine(a, b)`) bind to the `params T[]` overloads; code that passes an explicit `ReadOnlySpan<T>` must convert it first (for example `span.ToArray()`). Collection expressions targeting `ErrorOr` (`ErrorOr<int> r = [e1, e2];`) no longer compile on .NET 8/9 because the `netstandard2.0` builders cannot take a span; use `ErrorOrFactory.From(new List<Error> { e1, e2 })` instead. Binaries compiled against 5.x for `net8.0` must be recompiled.
 
 ### Added
 

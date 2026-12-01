@@ -24,7 +24,7 @@
 | .NET 10.0         | Yes       |
 | .NET 11.0         | Yes (adds [C# 15 union pattern matching](#c-15-union-pattern-matching)) |
 
-> **.NET 8 support was dropped in v6.0.0** (and .NET 9 in v5.0.0); both are out of support. Projects still targeting .NET 8 or 9 keep working through the .NET Standard 2.0 assembly, but lose the `params ReadOnlySpan<T>` overloads of `Combine`, `CombineAll` and `AppendErrors`, and must be recompiled against 6.0.0.
+> **.NET 8 support was dropped in v6.0.0** (and .NET 9 in v5.0.0); both are out of support. Projects still targeting .NET 8 or 9 keep working through the .NET Standard 2.0 assembly, but lose the `params ReadOnlySpan<T>` overloads of `Combine`, `CombineAll` and `AppendErrors` and collection-expression construction (`ErrorOr<int> r = [e1, e2];`). See the 6.0.0 entry in the CHANGELOG.
 
 **Features:**
 - Full AOT (Ahead-of-Time) compilation support
@@ -365,7 +365,7 @@ IResult response = result switch
 ```
 
 - `Failure.First` is the first error; `Failure.All` is every error, as an `IReadOnlyList<Error>`.
-- Add a `null` arm when `TValue` is a reference type and a `default(ErrorOr<TValue>)` can reach the switch.
+- Add a `null` arm when `TValue` is a reference type or a nullable value type (`int?`) and a `default(ErrorOr<TValue>)` can reach the switch. A default `ErrorOr<int>` holds `0` and matches the `int` arm.
 - Existing property patterns such as `result is { IsError: true }` still apply to the `ErrorOr` itself.
 - If `TValue` can itself hold a `Failure` (for example, `object`), use `IsError` to tell the states apart.
 - `Match`, `Switch` and the fluent methods are unchanged and remain available on every target.
