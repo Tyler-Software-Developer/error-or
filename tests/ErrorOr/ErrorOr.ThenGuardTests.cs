@@ -43,5 +43,10 @@ public class ThenGuardTests
             .ThenGuardAsync(_ => Task.FromResult<ErrorOr<Success>>(Error.Conflict()));
 
         failed.FirstError.ShouldBe(Error.Conflict());
+
+        ErrorOr<int> alreadyFailed = await Task.FromResult<ErrorOr<int>>(Error.NotFound())
+            .ThenGuardAsync<int, Success>(_ => throw new InvalidOperationException());
+
+        alreadyFailed.FirstError.ShouldBe(Error.NotFound());
     }
 }

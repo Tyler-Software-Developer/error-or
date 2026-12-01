@@ -17,7 +17,7 @@ public readonly struct Failure
     /// Gets the first error.
     /// </summary>
     /// <exception cref="InvalidOperationException">Thrown when this is a default <see cref="Failure"/> with no errors.</exception>
-    public Error First => _errors is { Count: > 0 }
+    public Error First => _errors is not null
         ? _errors[0]
         : throw new InvalidOperationException("A default Failure has no errors. Obtain a Failure by pattern matching an ErrorOr<TValue>.");
 

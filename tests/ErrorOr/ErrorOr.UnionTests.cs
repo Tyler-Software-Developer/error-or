@@ -92,6 +92,7 @@ public class UnionTests
         ErrorOr<object>.IUnionMembers members = error;
 
         members.Value.ShouldBeOfType<Failure>();
+        members.HasValue.ShouldBeTrue();
         members.TryGetValue(out object asObject).ShouldBeTrue();
         asObject.ShouldBeOfType<Failure>();
         members.TryGetValue(out Failure _).ShouldBeTrue();
@@ -100,6 +101,12 @@ public class UnionTests
 
         storedFailure.TryGetValue(out Failure _).ShouldBeTrue();
         storedFailure.TryGetValue(out object _).ShouldBeTrue();
+
+        ErrorOr<object>.IUnionMembers success = ErrorOrFactory.From<object>("ok");
+
+        success.Value.ShouldBe("ok");
+        success.HasValue.ShouldBeTrue();
+        success.TryGetValue(out Failure _).ShouldBeFalse();
 
         ErrorOr<int?>.IUnionMembers defaultNullable = default(ErrorOr<int?>);
 
