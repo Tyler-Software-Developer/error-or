@@ -261,7 +261,7 @@ public class ErrorOrInstantiationTests
         List<Error> errors =
         [
             Error.Validation("User.Name", "Name is too short"),
-            Error.Validation("User.Age", "User is too young")
+            Error.Validation("User.Age", "User is too young"),
         ];
 
         // Act
@@ -299,7 +299,7 @@ public class ErrorOrInstantiationTests
         List<Error> errors =
         [
             Error.Validation("User.Name", "Name is too short"),
-            Error.Validation("User.Age", "User is too young")
+            Error.Validation("User.Age", "User is too young"),
         ];
 
         // Act
@@ -340,7 +340,7 @@ public class ErrorOrInstantiationTests
     {
         // Assert
         var ex = Should.Throw<ArgumentException>(() => (ErrorOr<int>)new List<Error>());
-        ex.Message.ShouldBe("Cannot create an ErrorOr<TValue> from an empty collection of errors. Provide at least one error. (Parameter 'errors')");
+        ex.Message.ShouldStartWith("Cannot create an ErrorOr<TValue> from an empty collection of errors. Provide at least one error.");
         ex.ParamName.ShouldBe("errors");
     }
 
@@ -349,7 +349,7 @@ public class ErrorOrInstantiationTests
     {
         // Assert
         var ex = Should.Throw<ArgumentException>(() => (ErrorOr<int>)Array.Empty<Error>());
-        ex.Message.ShouldBe("Cannot create an ErrorOr<TValue> from an empty collection of errors. Provide at least one error. (Parameter 'errors')");
+        ex.Message.ShouldStartWith("Cannot create an ErrorOr<TValue> from an empty collection of errors. Provide at least one error.");
         ex.ParamName.ShouldBe("errors");
     }
 

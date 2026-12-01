@@ -1,77 +1,70 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <!-- https://learn.microsoft.com/dotnet/fundamentals/package-validation/diagnostic-ids -->
 <Suppressions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <Suppression>
     <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:TylerSoftware.ErrorOr.ErrorOrBuilder.Create``1(System.ReadOnlySpan{TylerSoftware.ErrorOr.Errors.Error})</Target>
+    <Left>lib/net8.0/TylerSoftware.ErrorOr.dll</Left>
+    <Right>lib/netstandard2.0/TylerSoftware.ErrorOr.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:TylerSoftware.ErrorOr.ErrorOrBuilder.CreateIErrorOr(System.ReadOnlySpan{TylerSoftware.ErrorOr.Errors.Error})</Target>
+    <Left>lib/net8.0/TylerSoftware.ErrorOr.dll</Left>
+    <Right>lib/netstandard2.0/TylerSoftware.ErrorOr.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:TylerSoftware.ErrorOr.ErrorOrBuilder.CreateIErrorOrValue``1(System.ReadOnlySpan{TylerSoftware.ErrorOr.Errors.Error})</Target>
+    <Left>lib/net8.0/TylerSoftware.ErrorOr.dll</Left>
+    <Right>lib/netstandard2.0/TylerSoftware.ErrorOr.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:TylerSoftware.ErrorOr.ErrorOrExtensions.AppendErrors``1(TylerSoftware.ErrorOr.ErrorOr{``0},System.ReadOnlySpan{TylerSoftware.ErrorOr.Errors.Error})</Target>
+    <Left>lib/net8.0/TylerSoftware.ErrorOr.dll</Left>
+    <Right>lib/netstandard2.0/TylerSoftware.ErrorOr.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:TylerSoftware.ErrorOr.ErrorOrExtensions.Combine``1(System.ReadOnlySpan{TylerSoftware.ErrorOr.ErrorOr{``0}})</Target>
+    <Left>lib/net8.0/TylerSoftware.ErrorOr.dll</Left>
+    <Right>lib/netstandard2.0/TylerSoftware.ErrorOr.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:TylerSoftware.ErrorOr.ErrorOrExtensions.CombineAll``1(System.ReadOnlySpan{TylerSoftware.ErrorOr.ErrorOr{``0}})</Target>
+    <Left>lib/net8.0/TylerSoftware.ErrorOr.dll</Left>
+    <Right>lib/netstandard2.0/TylerSoftware.ErrorOr.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
     <Target>M:TylerSoftware.ErrorOr.ErrorOrBuilder.Create``1(TylerSoftware.ErrorOr.Errors.Error[])</Target>
     <Left>lib/netstandard2.0/TylerSoftware.ErrorOr.dll</Left>
-    <Right>lib/net8.0/TylerSoftware.ErrorOr.dll</Right>
+    <Right>lib/net10.0/TylerSoftware.ErrorOr.dll</Right>
   </Suppression>
   <Suppression>
     <DiagnosticId>CP0002</DiagnosticId>
     <Target>M:TylerSoftware.ErrorOr.ErrorOrBuilder.CreateIErrorOr(TylerSoftware.ErrorOr.Errors.Error[])</Target>
     <Left>lib/netstandard2.0/TylerSoftware.ErrorOr.dll</Left>
-    <Right>lib/net8.0/TylerSoftware.ErrorOr.dll</Right>
+    <Right>lib/net10.0/TylerSoftware.ErrorOr.dll</Right>
   </Suppression>
   <Suppression>
     <DiagnosticId>CP0002</DiagnosticId>
     <Target>M:TylerSoftware.ErrorOr.ErrorOrBuilder.CreateIErrorOrValue``1(TylerSoftware.ErrorOr.Errors.Error[])</Target>
     <Left>lib/netstandard2.0/TylerSoftware.ErrorOr.dll</Left>
-    <Right>lib/net8.0/TylerSoftware.ErrorOr.dll</Right>
-  </Suppression>
-  <Suppression>
-    <DiagnosticId>CP0006</DiagnosticId>
-    <Target>M:TylerSoftware.ErrorOr.IErrorOr.GetEnumerator</Target>
-    <Left>lib/net10.0/TylerSoftware.ErrorOr.dll</Left>
     <Right>lib/net10.0/TylerSoftware.ErrorOr.dll</Right>
-    <IsBaselineSuppression>true</IsBaselineSuppression>
   </Suppression>
   <Suppression>
-    <DiagnosticId>CP0006</DiagnosticId>
-    <Target>P:TylerSoftware.ErrorOr.IErrorOr.IsSuccess</Target>
-    <Left>lib/net10.0/TylerSoftware.ErrorOr.dll</Left>
-    <Right>lib/net10.0/TylerSoftware.ErrorOr.dll</Right>
-    <IsBaselineSuppression>true</IsBaselineSuppression>
-  </Suppression>
-  <Suppression>
-    <DiagnosticId>CP0006</DiagnosticId>
-    <Target>M:TylerSoftware.ErrorOr.IErrorOr.GetEnumerator</Target>
+    <DiagnosticId>CP0008</DiagnosticId>
+    <Target>T:TylerSoftware.ErrorOr.Errors.ErrorType</Target>
     <Left>lib/net8.0/TylerSoftware.ErrorOr.dll</Left>
-    <Right>lib/net8.0/TylerSoftware.ErrorOr.dll</Right>
-    <IsBaselineSuppression>true</IsBaselineSuppression>
-  </Suppression>
-  <Suppression>
-    <DiagnosticId>CP0006</DiagnosticId>
-    <Target>P:TylerSoftware.ErrorOr.IErrorOr.IsSuccess</Target>
-    <Left>lib/net8.0/TylerSoftware.ErrorOr.dll</Left>
-    <Right>lib/net8.0/TylerSoftware.ErrorOr.dll</Right>
-    <IsBaselineSuppression>true</IsBaselineSuppression>
-  </Suppression>
-  <Suppression>
-    <DiagnosticId>CP0006</DiagnosticId>
-    <Target>M:TylerSoftware.ErrorOr.IErrorOr.GetEnumerator</Target>
-    <Left>lib/net9.0/TylerSoftware.ErrorOr.dll</Left>
-    <Right>lib/net8.0/TylerSoftware.ErrorOr.dll</Right>
-    <IsBaselineSuppression>true</IsBaselineSuppression>
-  </Suppression>
-  <Suppression>
-    <DiagnosticId>CP0006</DiagnosticId>
-    <Target>P:TylerSoftware.ErrorOr.IErrorOr.IsSuccess</Target>
-    <Left>lib/net9.0/TylerSoftware.ErrorOr.dll</Left>
-    <Right>lib/net8.0/TylerSoftware.ErrorOr.dll</Right>
-    <IsBaselineSuppression>true</IsBaselineSuppression>
-  </Suppression>
-  <Suppression>
-    <DiagnosticId>CP0006</DiagnosticId>
-    <Target>M:TylerSoftware.ErrorOr.IErrorOr.GetEnumerator</Target>
-    <Left>lib/netstandard2.0/TylerSoftware.ErrorOr.dll</Left>
-    <Right>lib/netstandard2.0/TylerSoftware.ErrorOr.dll</Right>
-    <IsBaselineSuppression>true</IsBaselineSuppression>
-  </Suppression>
-  <Suppression>
-    <DiagnosticId>CP0006</DiagnosticId>
-    <Target>P:TylerSoftware.ErrorOr.IErrorOr.IsSuccess</Target>
-    <Left>lib/netstandard2.0/TylerSoftware.ErrorOr.dll</Left>
     <Right>lib/netstandard2.0/TylerSoftware.ErrorOr.dll</Right>
     <IsBaselineSuppression>true</IsBaselineSuppression>
   </Suppression>

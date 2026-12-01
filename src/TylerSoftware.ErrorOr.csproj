@@ -2,7 +2,7 @@
 
   <!-- Target Frameworks -->
   <PropertyGroup>
-    <TargetFrameworks>netstandard2.0;net8.0;net10.0</TargetFrameworks>
+    <TargetFrameworks>netstandard2.0;net10.0;net11.0</TargetFrameworks>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -10,7 +10,7 @@
   </PropertyGroup>
 
   <!-- AOT and Trimming Compatibility -->
-  <PropertyGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">
+  <PropertyGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net10.0'))">
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
 
@@ -29,7 +29,7 @@
   <!-- Package Identity -->
   <PropertyGroup>
     <PackageId>TylerSoftware.ErrorOr</PackageId>
-    <Version>5.1.0</Version>
+    <Version>6.0.0</Version>
     <Authors>Tyler Miller</Authors>
     <Company>Tyler Software</Company>
     <Copyright>Copyright (c) Tyler Software 2026</Copyright>
@@ -38,12 +38,12 @@
   <!-- Package Validation (API/binary compatibility vs. the last published release) -->
   <PropertyGroup>
     <EnablePackageValidation>true</EnablePackageValidation>
-    <PackageValidationBaselineVersion>4.0.0</PackageValidationBaselineVersion>
+    <PackageValidationBaselineVersion>5.1.0</PackageValidationBaselineVersion>
   </PropertyGroup>
 
   <!-- Package Description -->
   <PropertyGroup>
-    <Description>A simple, fluent discriminated union of an error or a result. Supports .NET Standard 2.0, .NET 8, and .NET 10 with full AOT and trimming compatibility.</Description>
+    <Description>A simple, fluent discriminated union of an error or a result. Supports .NET Standard 2.0 (including .NET Framework 4.6.2+), .NET 10, and .NET 11 (with C# 15 union pattern matching), with full AOT and trimming compatibility.</Description>
     <PackageTags>Result;Results;ErrorOr;Error;Handling;DiscriminatedUnion;Railway;Functional;Monad;DomainDriven</PackageTags>
     <PackageReleaseNotes>See CHANGELOG.md for release notes.</PackageReleaseNotes>
   </PropertyGroup>

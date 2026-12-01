@@ -162,26 +162,6 @@ public readonly record struct Error
     public override int GetHashCode() =>
         Metadata is null ? HashCode.Combine(Code, Description, Type, NumericType) : ComposeHashCode();
 
-    private int ComposeHashCode()
-    {
-#pragma warning disable SA1129 // HashCode needs to be instantiated this way
-        var hashCode = new HashCode();
-#pragma warning restore SA1129
-
-        hashCode.Add(Code);
-        hashCode.Add(Description);
-        hashCode.Add(Type);
-        hashCode.Add(NumericType);
-
-        foreach (var keyValuePair in Metadata!)
-        {
-            hashCode.Add(keyValuePair.Key);
-            hashCode.Add(keyValuePair.Value);
-        }
-
-        return hashCode.ToHashCode();
-    }
-
     private static bool CompareMetadata(Dictionary<string, object> metadata, Dictionary<string, object> otherMetadata)
     {
         if (ReferenceEquals(metadata, otherMetadata))
@@ -204,5 +184,25 @@ public readonly record struct Error
         }
 
         return true;
+    }
+
+    private int ComposeHashCode()
+    {
+#pragma warning disable SA1129 // HashCode needs to be instantiated this way
+        var hashCode = new HashCode();
+#pragma warning restore SA1129
+
+        hashCode.Add(Code);
+        hashCode.Add(Description);
+        hashCode.Add(Type);
+        hashCode.Add(NumericType);
+
+        foreach (var keyValuePair in Metadata!)
+        {
+            hashCode.Add(keyValuePair.Key);
+            hashCode.Add(keyValuePair.Value);
+        }
+
+        return hashCode.ToHashCode();
     }
 }

@@ -102,6 +102,14 @@ Console.WriteLine($"Test 15 - From(IEnumerable<Error>): IsError={fromEnumerable.
 var recording = valueResult.GetRecording(new AotRecordingSerializer());
 Console.WriteLine($"Test 16 - GetRecording: {recording}");
 
+// Test 17: C# 15 union pattern matching
+string unionCase = errorResult switch
+{
+    int v => $"value {v}",
+    Failure f => $"failure {f.First.Code}",
+};
+Console.WriteLine($"Test 17 - Union switch: {unionCase}");
+
 Console.WriteLine("==============================");
 Console.WriteLine("All AOT compatibility tests passed!");
 

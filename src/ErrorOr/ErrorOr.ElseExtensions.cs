@@ -199,4 +199,64 @@ public static partial class ErrorOrExtensions
 
         return await result.ElseAsync(onError).ConfigureAwait(false);
     }
+
+    /// <summary>
+    /// If the state is error and the first error matches <paramref name="predicate"/>, the provided function <paramref name="onError"/> is executed and its result is returned.
+    /// </summary>
+    /// <typeparam name="TValue">The type of the underlying value in the <paramref name="errorOr"/>.</typeparam>
+    /// <param name="errorOr">The <see cref="ErrorOr"/> instance.</param>
+    /// <param name="predicate">The condition the first error must satisfy.</param>
+    /// <param name="onError">The function to execute if the first error matches.</param>
+    /// <returns>The result from calling <paramref name="onError"/> if the first error matches; otherwise the original result.</returns>
+    public static async Task<ErrorOr<TValue>> ElseIfFirst<TValue>(this Task<ErrorOr<TValue>> errorOr, Func<Error, bool> predicate, Func<List<Error>, ErrorOr<TValue>> onError)
+    {
+        var result = await errorOr.ConfigureAwait(false);
+
+        return result.ElseIfFirst(predicate, onError);
+    }
+
+    /// <summary>
+    /// If the state is error and the first error is of type <paramref name="type"/>, the provided function <paramref name="onError"/> is executed and its result is returned.
+    /// </summary>
+    /// <typeparam name="TValue">The type of the underlying value in the <paramref name="errorOr"/>.</typeparam>
+    /// <param name="errorOr">The <see cref="ErrorOr"/> instance.</param>
+    /// <param name="type">The type the first error must have.</param>
+    /// <param name="onError">The function to execute if the first error matches.</param>
+    /// <returns>The result from calling <paramref name="onError"/> if the first error matches; otherwise the original result.</returns>
+    public static async Task<ErrorOr<TValue>> ElseIfFirst<TValue>(this Task<ErrorOr<TValue>> errorOr, ErrorType type, Func<List<Error>, ErrorOr<TValue>> onError)
+    {
+        var result = await errorOr.ConfigureAwait(false);
+
+        return result.ElseIfFirst(type, onError);
+    }
+
+    /// <summary>
+    /// If the state is error and the first error matches <paramref name="predicate"/>, the provided function <paramref name="onError"/> is executed asynchronously and its result is returned.
+    /// </summary>
+    /// <typeparam name="TValue">The type of the underlying value in the <paramref name="errorOr"/>.</typeparam>
+    /// <param name="errorOr">The <see cref="ErrorOr"/> instance.</param>
+    /// <param name="predicate">The condition the first error must satisfy.</param>
+    /// <param name="onError">The function to execute if the first error matches.</param>
+    /// <returns>The result from calling <paramref name="onError"/> if the first error matches; otherwise the original result.</returns>
+    public static async Task<ErrorOr<TValue>> ElseIfFirstAsync<TValue>(this Task<ErrorOr<TValue>> errorOr, Func<Error, bool> predicate, Func<List<Error>, Task<ErrorOr<TValue>>> onError)
+    {
+        var result = await errorOr.ConfigureAwait(false);
+
+        return await result.ElseIfFirstAsync(predicate, onError).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// If the state is error and the first error is of type <paramref name="type"/>, the provided function <paramref name="onError"/> is executed asynchronously and its result is returned.
+    /// </summary>
+    /// <typeparam name="TValue">The type of the underlying value in the <paramref name="errorOr"/>.</typeparam>
+    /// <param name="errorOr">The <see cref="ErrorOr"/> instance.</param>
+    /// <param name="type">The type the first error must have.</param>
+    /// <param name="onError">The function to execute if the first error matches.</param>
+    /// <returns>The result from calling <paramref name="onError"/> if the first error matches; otherwise the original result.</returns>
+    public static async Task<ErrorOr<TValue>> ElseIfFirstAsync<TValue>(this Task<ErrorOr<TValue>> errorOr, ErrorType type, Func<List<Error>, Task<ErrorOr<TValue>>> onError)
+    {
+        var result = await errorOr.ConfigureAwait(false);
+
+        return await result.ElseIfFirstAsync(type, onError).ConfigureAwait(false);
+    }
 }

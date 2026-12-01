@@ -217,4 +217,54 @@ public readonly partial record struct ErrorOr<TValue> : IErrorOr<TValue>
 
         return this;
     }
+
+    /// <summary>
+    /// If the state is error and the first error matches <paramref name="predicate"/>, the provided function <paramref name="onError"/> is executed and its result is returned.
+    /// </summary>
+    /// <param name="predicate">The condition the first error must satisfy.</param>
+    /// <param name="onError">The function to execute if the first error matches.</param>
+    /// <returns>The result from calling <paramref name="onError"/> if the first error matches; otherwise the original <see cref="ErrorOr"/> instance.</returns>
+    public ErrorOr<TValue> ElseIfFirst(Func<Error, bool> predicate, Func<List<Error>, ErrorOr<TValue>> onError)
+    {
+        if (!IsError || !predicate(FirstError))
+        {
+            return this;
+        }
+
+        return onError(Errors);
+    }
+
+    /// <summary>
+    /// If the state is error and the first error is of type <paramref name="type"/>, the provided function <paramref name="onError"/> is executed and its result is returned.
+    /// </summary>
+    /// <param name="type">The type the first error must have.</param>
+    /// <param name="onError">The function to execute if the first error matches.</param>
+    /// <returns>The result from calling <paramref name="onError"/> if the first error matches; otherwise the original <see cref="ErrorOr"/> instance.</returns>
+    public ErrorOr<TValue> ElseIfFirst(ErrorType type, Func<List<Error>, ErrorOr<TValue>> onError) =>
+        ElseIfFirst(error => error.Type == type, onError);
+
+    /// <summary>
+    /// If the state is error and the first error matches <paramref name="predicate"/>, the provided function <paramref name="onError"/> is executed asynchronously and its result is returned.
+    /// </summary>
+    /// <param name="predicate">The condition the first error must satisfy.</param>
+    /// <param name="onError">The function to execute if the first error matches.</param>
+    /// <returns>The result from calling <paramref name="onError"/> if the first error matches; otherwise the original <see cref="ErrorOr"/> instance.</returns>
+    public async Task<ErrorOr<TValue>> ElseIfFirstAsync(Func<Error, bool> predicate, Func<List<Error>, Task<ErrorOr<TValue>>> onError)
+    {
+        if (!IsError || !predicate(FirstError))
+        {
+            return this;
+        }
+
+        return await onError(Errors).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// If the state is error and the first error is of type <paramref name="type"/>, the provided function <paramref name="onError"/> is executed asynchronously and its result is returned.
+    /// </summary>
+    /// <param name="type">The type the first error must have.</param>
+    /// <param name="onError">The function to execute if the first error matches.</param>
+    /// <returns>The result from calling <paramref name="onError"/> if the first error matches; otherwise the original <see cref="ErrorOr"/> instance.</returns>
+    public Task<ErrorOr<TValue>> ElseIfFirstAsync(ErrorType type, Func<List<Error>, Task<ErrorOr<TValue>>> onError) =>
+        ElseIfFirstAsync(error => error.Type == type, onError);
 }

@@ -12,9 +12,6 @@ on:
 jobs:
   build:
     runs-on: depot-ubuntu-latest
-    strategy:
-      matrix:
-        dotnet-version: ['8.0.x', '10.0.x']
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,7 +19,10 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: ${{ matrix.dotnet-version }}
+          # 11.0 SDK builds net11.0; 10.0 provides the runtime for the net10.0 tests.
+          dotnet-version: |
+            10.0.x
+            11.0.x
       - name: Restore dependencies
         run: dotnet restore
       - name: Build
@@ -30,7 +30,6 @@ jobs:
       - name: Test
         run: dotnet test -c Release --no-restore --verbosity normal --collect:"XPlat Code Coverage"
       - name: Upload coverage to Codecov
-        if: matrix.dotnet-version == '10.0.x'
         # Coverage upload is best-effort on Depot CI: a codecov-side issue
         # (e.g. CLI signature verification) must never fail the build.
         continue-on-error: true
